@@ -15,4 +15,7 @@ public interface UserService {
     UserDTO updateUser(String id, UserDTO userDTO);
 
     void deleteUser(String id);
+
+    // The logged-in user updates their own profile (role cannot change)
+    UserDTO updateMyProfile(String id, UserDTO userDTO);
 }

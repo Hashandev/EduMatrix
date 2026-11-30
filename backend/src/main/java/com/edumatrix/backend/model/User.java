@@ -24,6 +24,11 @@ public class User {
     private String email;
     private String phone;
     private String address;
+
+    // BCrypt hash of the password (never the real password).
+    // It is never sent to the frontend because UserDTO has no password field.
+    private String password;
+
     private Role role;
     private Instant createdAt;
 }

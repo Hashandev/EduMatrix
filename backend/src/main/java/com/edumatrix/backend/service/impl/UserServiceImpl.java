@@ -84,6 +84,13 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 
+    // Same as updateUser, but the user cannot change their own role
+    @Override
+    public UserDTO updateMyProfile(String id, UserDTO userDTO) {
+        userDTO.setRole(null); // null role = updateUser keeps the old role
+        return updateUser(id, userDTO);
+    }
+
     // ---------- Helper methods ----------
 
     private User findUserOrThrow(String id) {
