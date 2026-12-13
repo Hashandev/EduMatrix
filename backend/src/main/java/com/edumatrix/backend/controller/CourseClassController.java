@@ -30,10 +30,17 @@ public class CourseClassController {
         this.courseClassService = courseClassService;
     }
 
-    // GET /api/classes -> all classes (any logged-in user)
+    // GET /api/classes -> published classes (any logged-in user, e.g. Buy Class page)
     @GetMapping
     public ResponseEntity<List<CourseClassDTO>> getAllClasses() {
         return ResponseEntity.ok(courseClassService.getAllClasses());
+    }
+
+    // GET /api/classes/all -> every class, drafts too (ADMIN)
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/all")
+    public ResponseEntity<List<CourseClassDTO>> getAllClassesForAdmin() {
+        return ResponseEntity.ok(courseClassService.getAllClassesForAdmin());
     }
 
     // GET /api/classes/{id} -> one class (any logged-in user)

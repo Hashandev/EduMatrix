@@ -8,8 +8,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.edumatrix.backend.dto.CourseClassDTO;
+import com.edumatrix.backend.model.ClassContent;
+import com.edumatrix.backend.model.ClassStatus;
 import com.edumatrix.backend.model.CourseClass;
+import com.edumatrix.backend.repository.ClassContentRepository;
 import com.edumatrix.backend.repository.CourseClassRepository;
+import com.edumatrix.backend.repository.StoredFileRepository;
+import com.edumatrix.backend.repository.TopicRepository;
 import com.edumatrix.backend.service.CourseClassService;
 
 // Logic for classes (add, list, edit, delete)
@@ -17,9 +22,18 @@ import com.edumatrix.backend.service.CourseClassService;
 public class CourseClassServiceImpl implements CourseClassService {
 
     private final CourseClassRepository courseClassRepository;
+    private final TopicRepository topicRepository;
+    private final ClassContentRepository classContentRepository;
+    private final StoredFileRepository storedFileRepository;
 
-    public CourseClassServiceImpl(CourseClassRepository courseClassRepository) {
+    public CourseClassServiceImpl(CourseClassRepository courseClassRepository,
+                                  TopicRepository topicRepository,
+                                  ClassContentRepository classContentRepository,
+                                  StoredFileRepository storedFileRepository) {
         this.courseClassRepository = courseClassRepository;
+        this.topicRepository = topicRepository;
+        this.classContentRepository = classContentRepository;
+        this.storedFileRepository = storedFileRepository;
     }
 
     // Save a new class
@@ -33,9 +47,18 @@ public class CourseClassServiceImpl implements CourseClassService {
         return convertToDTO(saved);
     }
 
-    // Get every class
+    // Classes for students: everything except drafts
     @Override
     public List<CourseClassDTO> getAllClasses() {
+        return courseClassRepository.findByStatusNot(ClassStatus.DRAFT)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // Classes for the admin: every class
+    @Override
+    public List<CourseClassDTO> getAllClassesForAdmin() {
         return courseClassRepository.findAll()
                 .stream()
                 .map(this::convertToDTO)
@@ -58,10 +81,25 @@ public class CourseClassServiceImpl implements CourseClassService {
         return convertToDTO(updated);
     }
 
-    // Delete a class
+    // Delete a class with its topics, lessons/tutes/zooms and files
     @Override
     public void deleteClass(String id) {
-        findClassOrThrow(id);
+        CourseClass courseClass = findClassOrThrow(id);
+
+        // Delete the tute PDFs, then the content items
+        List<ClassContent> contents = classContentRepository.findByClassId(id);
+        for (ClassContent content : contents) {
+            if (content.getFileId() != null) {
+                storedFileRepository.deleteById(content.getFileId());
+            }
+        }
+        classContentRepository.deleteAll(contents);
+
+        topicRepository.deleteByClassId(id);
+
+        if (courseClass.getImageId() != null) {
+            storedFileRepository.deleteById(courseClass.getImageId());
+        }
         courseClassRepository.deleteById(id);
     }
 
@@ -81,17 +119,31 @@ public class CourseClassServiceImpl implements CourseClassService {
         courseClass.setTeacher(dto.getTeacher());
         courseClass.setDescription(dto.getDescription());
         courseClass.setMonthlyFee(dto.getMonthlyFee());
+        courseClass.setImageId(dto.getImageId());
+        // No status sent -> PUBLISHED, so a new class shows on Buy Class at once
+        if (dto.getStatus() == null) {
+            courseClass.setStatus(ClassStatus.PUBLISHED);
+        } else {
+            courseClass.setStatus(dto.getStatus());
+        }
     }
 
     // Model -> DTO
     private CourseClassDTO convertToDTO(CourseClass courseClass) {
+        // Old classes saved before we added "status" have null -> treat as PUBLISHED
+        ClassStatus status = courseClass.getStatus();
+        if (status == null) {
+            status = ClassStatus.PUBLISHED;
+        }
         return new CourseClassDTO(
                 courseClass.getId(),
                 courseClass.getTitle(),
                 courseClass.getSubject(),
                 courseClass.getTeacher(),
                 courseClass.getDescription(),
-                courseClass.getMonthlyFee()
+                courseClass.getMonthlyFee(),
+                courseClass.getImageId(),
+                status
         );
     }
 }

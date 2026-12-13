@@ -9,7 +9,11 @@ public interface CourseClassService {
 
     CourseClassDTO createClass(CourseClassDTO dto);
 
+    // Classes students can buy (PUBLISHED only)
     List<CourseClassDTO> getAllClasses();
+
+    // Every class, drafts too (admin)
+    List<CourseClassDTO> getAllClassesForAdmin();
 
     CourseClassDTO getClassById(String id);
 

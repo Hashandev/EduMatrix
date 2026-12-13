@@ -26,5 +26,7 @@ public class CourseClass {
     private String teacher;     // e.g. "Mr. Perera"
     private String description;
     private double monthlyFee;  // in rupees
+    private String imageId;     // id of the thumbnail in the "files" collection (can be empty)
+    private ClassStatus status; // DRAFT or PUBLISHED
     private Instant createdAt;
 }

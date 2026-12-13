@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -49,6 +50,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll() // register + login
                         .requestMatchers("/error").permitAll()       // so 404/409 errors are shown correctly
+                        .requestMatchers(HttpMethod.GET, "/api/files/**").permitAll() // class images + tute PDFs (<img> cannot send a token)
                         .anyRequest().authenticated())               // everything else needs a token
 
                 // No token or bad token -> 401 Unauthorized (without this, Spring sends 403)

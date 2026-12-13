@@ -1,5 +1,7 @@
 package com.edumatrix.backend.dto;
 
+import com.edumatrix.backend.model.ClassStatus;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
@@ -27,4 +29,8 @@ public class CourseClassDTO {
 
     @PositiveOrZero(message = "Monthly fee cannot be negative")
     private double monthlyFee;
+
+    private String imageId;     // thumbnail file id (from POST /api/files)
+
+    private ClassStatus status; // empty = PUBLISHED
 }
