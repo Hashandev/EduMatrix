@@ -47,14 +47,31 @@ export default function Classes() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
+  // Open the pop-up (new class or edit) without an old error message
+  function openForm(values) {
+    setError("");
+    setForm(values);
+  }
+
+  // Close the pop-up and remove its error message
+  function closeForm() {
+    setError("");
+    setForm(null);
+  }
+
   // Upload the thumbnail first, then keep its id in the form
   async function handleImage(e) {
     const file = e.target.files[0];
     if (!file) return;
+    setError("");
     setUploading(true);
     try {
       const saved = await uploadFile(file); // POST /api/files
-      setForm({ ...form, imageId: saved.id });
+      // Use the newest form (current), so text typed during the upload is kept.
+      // If the pop-up was closed or shows another class, do not change it.
+      setForm((current) =>
+        current && current.id === form.id ? { ...current, imageId: saved.id } : current
+      );
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -64,6 +81,7 @@ export default function Classes() {
   // New class -> POST /api/classes, edit -> PUT /api/classes/{id}
   async function handleSave(e) {
     e.preventDefault();
+    setError("");
     const data = { ...form, monthlyFee: Number(form.monthlyFee) };
     try {
       if (form.id) {
@@ -96,12 +114,13 @@ export default function Classes() {
           <h1>Classes</h1>
           <p>Published classes show on the student's Buy Class page</p>
         </div>
-        <button className="btn" onClick={() => setForm(EMPTY)}>
+        <button className="btn" onClick={() => openForm(EMPTY)}>
           <Icon name="plus" size={16} /> New class
         </button>
       </div>
 
-      {error && <div className="alert error">{error}</div>}
+      {/* When the pop-up is open, the error shows inside it instead */}
+      {error && !form && <div className="alert error">{error}</div>}
 
       <div className="card">
         <div className="toolbar">
@@ -148,7 +167,7 @@ export default function Classes() {
                     <Link className="link-btn" to={"/admin/classes/" + c.id}>
                       <Icon name="list" size={16} /> Content
                     </Link>
-                    <button className="link-btn" onClick={() => setForm(c)}>
+                    <button className="link-btn" onClick={() => openForm(c)}>
                       <Icon name="edit" size={16} /> Edit
                     </button>
                     <button className="link-btn red" onClick={() => handleDelete(c)}>
@@ -163,9 +182,10 @@ export default function Classes() {
         {shown.length === 0 && <p className="muted" style={{ padding: 12 }}>No classes yet.</p>}
       </div>
 
-      <Modal open={form !== null} title={form && form.id ? "Edit class" : "New class"} onClose={() => setForm(null)}>
+      <Modal open={form !== null} title={form && form.id ? "Edit class" : "New class"} onClose={closeForm}>
         {form && (
           <form className="form" onSubmit={handleSave}>
+            {error && <div className="alert error">{error}</div>}
             <div className="image-pick">
               {form.imageId ? (
                 <img className="thumb big" src={fileUrl(form.imageId)} alt="" />
@@ -210,7 +230,7 @@ export default function Classes() {
               <textarea name="description" rows="3" value={form.description || ""} onChange={handleChange} />
             </div>
             <div className="form-buttons">
-              <button type="button" className="btn light" onClick={() => setForm(null)}>Cancel</button>
+              <button type="button" className="btn light" onClick={closeForm}>Cancel</button>
               <button className="btn" disabled={uploading}>Save</button>
             </div>
           </form>
