@@ -28,6 +28,15 @@ import Deliveries from "./pages/student/Deliveries";
 import AdminStudyPacks from "./pages/admin/StudyPacks";
 import AdminDeliveries from "./pages/admin/Deliveries";
 
+// Rajapaksha's pages
+import PaymentHistory from "./pages/student/PaymentHistory";
+import Help from "./pages/student/Help";
+import BankDetails from "./pages/student/BankDetails";
+import AdminPayments from "./pages/admin/Payments";
+import AdminBankDetails from "./pages/admin/BankDetails";
+import HelpTickets from "./pages/admin/HelpTickets";
+
+
 // All the pages (URLs) of the app.
 // Team: replace a <ComingSoon ... /> with your own page when it is ready.
 export default function App() {

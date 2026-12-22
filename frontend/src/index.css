@@ -371,3 +371,33 @@ a.btn { text-decoration: none; }
 .track-step.done .dot { background: var(--navy); color: #fff; }
 .track-step.done small { color: var(--navy); font-weight: 600; }
 .wrap-cell { white-space: normal !important; max-width: 260px; }
+
+/* ---------- Payments, Bank Details, Help (Rajapaksha) ---------- */
+.center-tabs { display: flex; justify-content: center; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px; width: fit-content; margin: 0 auto 18px; }
+.ctab { border: none; background: none; padding: 9px 16px; border-radius: 10px; font-size: 14px; color: #3a4256; display: flex; align-items: center; gap: 8px; }
+.ctab .count { font-size: 12px; background: #eef0f5; color: var(--muted); border-radius: 20px; padding: 1px 8px; }
+.ctab.active { background: #e9ecf8; color: var(--navy); font-weight: 600; }
+.ctab.active .count { background: var(--navy); color: #fff; }
+.btn.green-solid { background: var(--green); color: #fff; }
+.pager { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 0; border-top: 1px solid #f0f1f5; margin-top: 8px; }
+.pager-buttons { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+.bank-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; gap: 20px; max-width: 640px; }
+.bank-logo { width: 64px; height: 64px; flex: none; border-radius: 14px; background: #fdf3dc; color: #a26b00; display: grid; place-items: center; }
+.bank-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.bank-info h3 { font-size: 20px; }
+.bank-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.bank-cols small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.copy-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.acc-no { font-size: 18px; letter-spacing: 0.5px; }
+
+.ticket { padding: 16px 20px; border-bottom: 1px solid #f0f1f5; }
+.ticket:last-child { border-bottom: none; }
+.ticket-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ticket-q { font-weight: 600; margin-bottom: 8px; white-space: pre-wrap; }
+.ticket-reply { background: #f3f5fc; border-left: 3px solid var(--navy); border-radius: 8px; padding: 10px 14px; }
+.ticket-reply small { color: var(--muted); }
+.ticket-reply p { margin-top: 4px; white-space: pre-wrap; }
+.ticket-q-box { background: #f6f7fb; border-radius: 10px; padding: 12px 14px; }
+.ticket-q-box p { margin-top: 4px; white-space: pre-wrap; }
+.wide-cell { max-width: 520px; }
