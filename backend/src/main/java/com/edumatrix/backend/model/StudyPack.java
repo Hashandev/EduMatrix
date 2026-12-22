@@ -24,5 +24,6 @@ public class StudyPack {
     private String classId;      // the class this pack belongs to
     private String description;
     private double price;        // in rupees
+    private String imageId;      // picture in the "files" collection (can be empty)
     private Instant createdAt;
 }

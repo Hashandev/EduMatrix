@@ -17,6 +17,7 @@ import com.edumatrix.backend.model.Enrollment;
 import com.edumatrix.backend.model.EnrollmentStatus;
 import com.edumatrix.backend.model.Payment;
 import com.edumatrix.backend.model.PaymentItemType;
+import com.edumatrix.backend.model.PaymentMethod;
 import com.edumatrix.backend.model.PaymentStatus;
 import com.edumatrix.backend.model.StudyPack;
 import com.edumatrix.backend.repository.CourseClassRepository;
@@ -26,7 +27,7 @@ import com.edumatrix.backend.repository.StudyPackRepository;
 import com.edumatrix.backend.service.DeliveryService;
 import com.edumatrix.backend.service.PaymentService;
 
-// Logic for "Payment History" and for approving bank slips
+// Logic for "Payment History", demo card payments and approving bank slips
 @Service
 public class PaymentServiceImpl implements PaymentService {
 
@@ -49,20 +50,33 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     // Student adds a payment. The amount comes from the database, not from the student.
+    // BANK -> PENDING until the admin checks the slip
+    // CARD -> a demo payment for this project, so it is approved at once
     @Override
     public PaymentDTO addPayment(String userId, PaymentRequest request) {
+        boolean isBank = request.getMethod() == PaymentMethod.BANK;
+        String slipUrl = request.getSlipUrl();
+        if (isBank && (slipUrl == null || slipUrl.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A bank transfer needs a slip");
+        }
+
         double amount = findPrice(request.getItemType(), request.getItemId());
 
         Payment payment = new Payment();
         payment.setUserId(userId);
         payment.setItemType(request.getItemType());
         payment.setItemId(request.getItemId());
+        payment.setMethod(request.getMethod());
         payment.setAmount(amount);
-        payment.setSlipUrl(request.getSlipUrl());
-        payment.setStatus(PaymentStatus.PENDING);
+        payment.setSlipUrl(isBank ? slipUrl : null);
+        payment.setStatus(isBank ? PaymentStatus.PENDING : PaymentStatus.APPROVED);
         payment.setCreatedAt(Instant.now());
 
         Payment saved = paymentRepository.save(payment);
+
+        if (!isBank) {
+            giveAccess(saved);
+        }
         return convertToDTO(saved);
     }
 
@@ -93,13 +107,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = findPendingPaymentOrThrow(id);
         payment.setStatus(PaymentStatus.APPROVED);
         Payment saved = paymentRepository.save(payment);
-
-        if (payment.getItemType() == PaymentItemType.CLASS) {
-            activateEnrollment(payment.getUserId(), payment.getItemId());
-        } else {
-            deliveryService.createDelivery(payment.getUserId(), payment.getItemId());
-        }
-
+        giveAccess(saved);
         return convertToDTO(saved);
     }
 
@@ -112,6 +120,17 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     // ---------- Helper methods ----------
+
+    // What happens after a payment is APPROVED (used by card payments and by approvePayment)
+    // CLASS      -> the student's enrollment becomes ACTIVE
+    // STUDY_PACK -> a new delivery is started
+    private void giveAccess(Payment payment) {
+        if (payment.getItemType() == PaymentItemType.CLASS) {
+            activateEnrollment(payment.getUserId(), payment.getItemId());
+        } else {
+            deliveryService.createDelivery(payment.getUserId(), payment.getItemId());
+        }
+    }
 
     // Get the real price of the class or the study pack (404 if it does not exist)
     private double findPrice(PaymentItemType itemType, String itemId) {
@@ -155,11 +174,17 @@ public class PaymentServiceImpl implements PaymentService {
 
     // Model -> DTO
     private PaymentDTO convertToDTO(Payment payment) {
+        // Old payments saved before we added "method" were all bank slips
+        PaymentMethod method = payment.getMethod();
+        if (method == null) {
+            method = PaymentMethod.BANK;
+        }
         return new PaymentDTO(
                 payment.getId(),
                 payment.getUserId(),
                 payment.getItemType(),
                 payment.getItemId(),
+                method,
                 payment.getAmount(),
                 payment.getSlipUrl(),
                 payment.getStatus(),

@@ -9,6 +9,8 @@ const COLORS = {
   DRAFT: "gray",
   OPEN: "yellow",
   ON_THE_WAY: "blue",
+  PACKED: "purple",
+  SENT: "blue",
   ADMIN: "purple",
   STUDENT: "blue",
   REJECTED: "red",
