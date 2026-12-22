@@ -58,7 +58,7 @@ curl -s $BASE/bank-details -H "$S"; echo
 
 step "8. [Member 3] Student pays for the class (amount comes from the class fee)"
 PAY=$(curl -s -X POST $BASE/payments -H "$S" -H "$J" \
-  -d "{\"itemType\":\"CLASS\",\"itemId\":\"$CLASS_ID\",\"slipUrl\":\"https://example.com/slip1.jpg\"}")
+  -d "{\"itemType\":\"CLASS\",\"itemId\":\"$CLASS_ID\",\"method\":\"BANK\",\"slipUrl\":\"https://example.com/slip1.jpg\"}")
 echo "$PAY"; PAY_ID=$(echo "$PAY" | get_id)
 
 step "9. [Member 3] Admin approves -> enrollment becomes ACTIVE"
@@ -72,7 +72,7 @@ echo "$PACK"; PACK_ID=$(echo "$PACK" | get_id)
 
 step "11. [Member 3 + 2] Student pays for the pack, admin approves -> delivery starts"
 PAY2=$(curl -s -X POST $BASE/payments -H "$S" -H "$J" \
-  -d "{\"itemType\":\"STUDY_PACK\",\"itemId\":\"$PACK_ID\",\"slipUrl\":\"https://example.com/slip2.jpg\"}")
+  -d "{\"itemType\":\"STUDY_PACK\",\"itemId\":\"$PACK_ID\",\"method\":\"BANK\",\"slipUrl\":\"https://example.com/slip2.jpg\"}")
 PAY2_ID=$(echo "$PAY2" | get_id)
 curl -s -X PUT $BASE/payments/$PAY2_ID/approve -H "$A"; echo
 DELIVERY=$(curl -s $BASE/deliveries/me -H "$S")

@@ -92,6 +92,7 @@ public class StudyPackServiceImpl implements StudyPackService {
         studyPack.setClassId(dto.getClassId());
         studyPack.setDescription(dto.getDescription());
         studyPack.setPrice(dto.getPrice());
+        studyPack.setImageId(dto.getImageId());
     }
 
     private StudyPackDTO convertToDTO(StudyPack studyPack) {
@@ -100,7 +101,8 @@ public class StudyPackServiceImpl implements StudyPackService {
                 studyPack.getTitle(),
                 studyPack.getClassId(),
                 studyPack.getDescription(),
-                studyPack.getPrice()
+                studyPack.getPrice(),
+                studyPack.getImageId()
         );
     }
 }

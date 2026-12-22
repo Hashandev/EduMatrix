@@ -18,6 +18,16 @@ import TopicContent from "./pages/admin/TopicContent";
 import Enrollments from "./pages/admin/Enrollments";
 import Results from "./pages/admin/Results";
 
+// Dulaj's pages
+import BuyClass from "./pages/student/BuyClass";
+import Checkout from "./pages/student/Checkout";
+import StudyPacks from "./pages/student/StudyPacks";
+import MyClasses from "./pages/student/MyClasses";
+import MyPerformance from "./pages/student/MyPerformance";
+import Deliveries from "./pages/student/Deliveries";
+import AdminStudyPacks from "./pages/admin/StudyPacks";
+import AdminDeliveries from "./pages/admin/Deliveries";
+
 // All the pages (URLs) of the app.
 // Team: replace a <ComingSoon ... /> with your own page when it is ready.
 export default function App() {
@@ -39,12 +49,13 @@ export default function App() {
         }
       >
         <Route index element={<ComingSoon title="Dashboard" owner="Gunasekara" />} />
-        <Route path="my-classes" element={<ComingSoon title="My Classes" owner="Dulaj" />} />
-        <Route path="performance" element={<ComingSoon title="My Performance" owner="Dulaj" />} />
-        <Route path="buy-class" element={<ComingSoon title="Buy Class" owner="Dulaj" />} />
-        <Route path="study-packs" element={<ComingSoon title="Study Packs" owner="Dulaj" />} />
+        <Route path="my-classes" element={<MyClasses />} />
+        <Route path="performance" element={<MyPerformance />} />
+        <Route path="buy-class" element={<BuyClass />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route path="study-packs" element={<StudyPacks />} />
         <Route path="payments" element={<ComingSoon title="Payment History" owner="Rajapaksha" />} />
-        <Route path="deliveries" element={<ComingSoon title="Tracking and Delivery" owner="Dulaj" />} />
+        <Route path="deliveries" element={<Deliveries />} />
         <Route path="help" element={<ComingSoon title="Help" owner="Rajapaksha" />} />
         <Route path="bank-details" element={<ComingSoon title="Bank Details" owner="Rajapaksha" />} />
         <Route path="profile" element={<MyProfile />} />
@@ -68,10 +79,10 @@ export default function App() {
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:classId" element={<ClassTopics />} />
         <Route path="classes/:classId/topics/:topicId" element={<TopicContent />} />
-        <Route path="study-packs" element={<ComingSoon title="Study Packs" owner="Dulaj" />} />
+        <Route path="study-packs" element={<AdminStudyPacks />} />
         <Route path="announcements" element={<ComingSoon title="Announcements" owner="Gunasekara" />} />
         <Route path="payments" element={<ComingSoon title="Payments" owner="Rajapaksha" />} />
-        <Route path="deliveries" element={<ComingSoon title="Deliveries" owner="Dulaj" />} />
+        <Route path="deliveries" element={<AdminDeliveries />} />
         <Route path="bank-details" element={<ComingSoon title="Bank Details" owner="Rajapaksha" />} />
         <Route path="help" element={<ComingSoon title="Help Tickets" owner="Rajapaksha" />} />
       </Route>

@@ -3,6 +3,7 @@ package com.edumatrix.backend.dto;
 import java.time.Instant;
 
 import com.edumatrix.backend.model.PaymentItemType;
+import com.edumatrix.backend.model.PaymentMethod;
 import com.edumatrix.backend.model.PaymentStatus;
 
 import lombok.AllArgsConstructor;
@@ -19,6 +20,7 @@ public class PaymentDTO {
     private String userId;
     private PaymentItemType itemType;
     private String itemId;
+    private PaymentMethod method;
     private double amount;
     private String slipUrl;
     private PaymentStatus status;

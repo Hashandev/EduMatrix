@@ -24,4 +24,6 @@ public class StudyPackDTO {
 
     @PositiveOrZero(message = "Price cannot be negative")
     private double price;
+
+    private String imageId;   // picture id (from POST /api/files)
 }

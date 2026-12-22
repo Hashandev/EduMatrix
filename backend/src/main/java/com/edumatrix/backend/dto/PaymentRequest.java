@@ -1,6 +1,7 @@
 package com.edumatrix.backend.dto;
 
 import com.edumatrix.backend.model.PaymentItemType;
+import com.edumatrix.backend.model.PaymentMethod;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,6 +22,9 @@ public class PaymentRequest {
     @NotBlank(message = "Item id is required")
     private String itemId;
 
-    @NotBlank(message = "Bank slip link is required")
+    @NotNull(message = "Payment method is required (CARD or BANK)")
+    private PaymentMethod method;
+
+    // Needed only for BANK (checked in PaymentServiceImpl)
     private String slipUrl;
 }
